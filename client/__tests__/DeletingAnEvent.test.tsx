@@ -40,7 +40,9 @@ describe('Deleting an event', () => {
 
     // ARRANGE
     const { ...screen } = setupApp('/events/1/edit')
+
     // ACT
+
     // ASSERT
     const nameInput = await screen.findByLabelText('Event name')
     const descriptionInput = await screen.findByLabelText('Description')
@@ -56,10 +58,27 @@ describe('Deleting an event', () => {
     expect(locationScope.isDone()).toBe(true)
   })
 
-  it.todo('deletes the event when the delete button is clicked', async () => {
-    // TODO: write client integration test for event delete
+  it('deletes the event when the delete button is clicked', async () => {
+    nock('http://localhost:3000')
+      .get('/api/v1/events/1')
+      .reply(200, fakeEvent)
+
+    nock('http://localhost:3000')
+      .get('/api/v1/locations')
+      .reply(200, fakeLocations)
+
+    const eventScope = nock('http://localhost:3000')
+      .delete('/api/v1/events/1')
+      .reply(204)
+
     // ARRANGE
+    const { user, ...screen } = setupApp('/events/1/edit')
+
     // ACT
+    const deleteButton = await screen.findByText('Delete event')
+    await user.click(deleteButton)
+
     // ASSERT
+    expect(eventScope.isDone()).toBe(true)
   })
 })

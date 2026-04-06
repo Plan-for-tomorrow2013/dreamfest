@@ -10,6 +10,84 @@ const config = knexFile[environment]
 export const connection = knex(config)
 
 export async function getAllLocations() {
-  const locations: unknown[] = [] // TODO: replace this with your knex query
-  return locations as Location[]
+  return await connection('locations').select('*')
+}
+
+export async function getLocationById(id: number | string) {
+  return await connection('locations').where('id', id).select('*').first()
+}
+
+export async function updateLocation(
+  id: number | string,
+  name: string,
+  description: string,
+) {
+  return await connection('locations')
+    .where('id', id)
+    .update({ name, description })
+}
+
+export async function getEventsByDay(day: string) {
+  return await connection('events')
+    .where('day', day)
+    .join('locations', 'events.location_id', 'locations.id')
+    .select(
+      'events.id',
+      'events.day',
+      'events.time',
+      'events.name as eventName',
+      'events.description',
+      'locations.name as locationName',
+    )
+}
+
+export async function addNewEvent(
+  name: string,
+  description: string,
+  time: string,
+  day: string,
+  location_id: number,
+) {
+  return await connection('events').insert({
+    name,
+    description,
+    time,
+    day,
+    location_id,
+  })
+}
+
+export async function deleteEvent(id: number) {
+  return await connection('events').where('id', id).delete()
+}
+
+export async function getEventById(id: number) {
+  return await connection('events')
+    .where('id', id)
+    .select(
+      'id',
+      'name',
+      'description',
+      'time',
+      'day',
+      'location_id as locationId',
+    )
+    .first()
+}
+
+export async function updateEvent(
+  id: number,
+  name: string,
+  description: string,
+  time: string,
+  day: string,
+  locationId: number,
+) {
+  return await connection('events').where('id', id).update({
+    name,
+    description,
+    time,
+    day,
+    location_id: locationId,
+  })
 }

@@ -17,7 +17,21 @@ afterAll(async () => {
 })
 
 describe('Deleting an Event', () => {
-  it.todo('can be deleted', async () => {
-    // TODO: write server integration test for event delete
+  it('can be deleted', async () => {
+    const res = await request(server).delete('/api/v1/events/1')
+    expect(res.status).toBe(204)
+
+    const check = await request(server).get('/api/v1/events/1')
+    expect(check.status).toBe(404)
+  })
+
+  it('returns a 404 if the event does not exist', async () => {
+    const res = await request(server).delete('/api/v1/events/999')
+    expect(res.status).toBe(404)
+  })
+
+  it('returns a 400 if the event id is not a number', async () => {
+    const res = await request(server).delete('/api/v1/events/not-a-number')
+    expect(res.status).toBe(400)
   })
 })
